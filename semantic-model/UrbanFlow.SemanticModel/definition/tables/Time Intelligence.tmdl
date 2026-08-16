@@ -1,0 +1,27 @@
+table 'Time Intelligence'
+	lineageTag: 687e632d-3d8e-4139-a895-250cc4e8378d
+
+	calculationGroup
+
+		calculationItem Current = SELECTEDMEASURE ()
+
+		calculationItem MTD = TOTALMTD ( SELECTEDMEASURE (), dim_date[date] )
+
+		calculationItem QTD = TOTALQTD ( SELECTEDMEASURE (), dim_date[date] )
+
+		calculationItem PY = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+		calculationItem 'YoY %' = VAR Cur = SELECTEDMEASURE () VAR Prev = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( dim_date[date] ) ) RETURN DIVIDE ( Cur - Prev, Prev )
+
+	column Name
+		dataType: string
+		lineageTag: 933522f3-0e1d-4331-9883-49ceb79406b7
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		lineageTag: c98eb2b5-bea3-4606-a139-4b0580fe2a70
+		sourceColumn: Ordinal
+

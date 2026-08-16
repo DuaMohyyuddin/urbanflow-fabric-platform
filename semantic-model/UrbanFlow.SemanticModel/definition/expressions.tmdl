@@ -1,0 +1,7 @@
+expression RepoRoot = "C:\dev\urbanflow-fabric-platform" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1b8c1fc6-81b3-4418-a6d3-aec31b976894
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

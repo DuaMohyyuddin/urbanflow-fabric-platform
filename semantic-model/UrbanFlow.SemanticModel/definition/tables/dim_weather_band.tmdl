@@ -1,0 +1,75 @@
+table dim_weather_band
+	lineageTag: eb1dc259-6917-4fd7-96bf-f838fbde6a4f
+
+	column weather_band_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7382bd6c-9ebc-4f62-8263-7d217b379636
+		summarizeBy: none
+		sourceColumn: weather_band_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_band
+		dataType: string
+		lineageTag: 4cd1aeb6-b0f2-4c46-8770-d6b685df21b1
+		summarizeBy: none
+		sourceColumn: temp_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column precip_band
+		dataType: string
+		lineageTag: 04183645-0c33-4999-a7fc-d6d5e4a7ae7b
+		summarizeBy: none
+		sourceColumn: precip_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition
+		dataType: string
+		lineageTag: 57539182-4e25-4a22-bb4f-b438f001d778
+		summarizeBy: none
+		sourceColumn: condition
+
+		annotation SummarizationSetBy = Automatic
+
+	column band_label
+		dataType: string
+		lineageTag: 295e7184-94ae-417c-87d5-72ba859f54b4
+		summarizeBy: none
+		sourceColumn: band_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_adverse
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0454d31d-8acb-4abc-a663-4421b245d263
+		summarizeBy: none
+		sourceColumn: is_adverse
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 720df2d0-e242-4c74-ab37-b13c4d4e6fdd
+		summarizeBy: none
+		sourceColumn: observed_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_weather_band = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_weather_band.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

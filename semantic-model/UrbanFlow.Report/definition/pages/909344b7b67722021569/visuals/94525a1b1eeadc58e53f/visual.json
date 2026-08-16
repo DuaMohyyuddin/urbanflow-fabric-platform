@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "94525a1b1eeadc58e53f",
+  "position": {
+    "x": 1025.4888514217516,
+    "y": 20.174664216568473,
+    "z": 4000,
+    "height": 229.68079261939494,
+    "width": 254.51114857824845,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_ratecode"
+                    }
+                  },
+                  "Property": "service_segment"
+                }
+              },
+              "queryRef": "dim_ratecode.service_segment",
+              "nativeQueryRef": "service_segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_trip"
+                    }
+                  },
+                  "Property": "Airport Revenue %"
+                }
+              },
+              "queryRef": "fact_trip.Airport Revenue %",
+              "nativeQueryRef": "Airport Revenue %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,242 @@
+table fact_trip_daily_agg
+	lineageTag: 2c594de7-3632-40e4-aa0c-7e518b56b3b7
+
+	column date_sk
+		dataType: int64
+		formatString: 0
+		lineageTag: 9218b465-d3f6-4f99-966e-101ac5367a86
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_zone_sk
+		dataType: int64
+		formatString: 0
+		lineageTag: 32b26597-0ddd-4058-9490-a744cd91d0a4
+		summarizeBy: none
+		sourceColumn: pickup_zone_sk
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ratecode_sk
+		dataType: int64
+		formatString: 0
+		lineageTag: caad8c1f-8d8a-4c9c-bb6a-3fa430b948ed
+		summarizeBy: none
+		sourceColumn: ratecode_sk
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 23821cb9-f0bd-487c-8301-bba62a964843
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column passenger_count
+		dataType: double
+		isHidden
+		lineageTag: a4324bb9-f3b4-41fe-ac81-3a6988bb13e6
+		summarizeBy: sum
+		sourceColumn: passenger_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_distance
+		dataType: double
+		isHidden
+		lineageTag: 15d3162c-86f2-452e-826a-82712fc80db6
+		summarizeBy: sum
+		sourceColumn: total_distance
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_duration_min
+		dataType: double
+		isHidden
+		lineageTag: b853e32b-7114-4371-9d4f-f74f40b41f01
+		summarizeBy: sum
+		sourceColumn: total_duration_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fare_amount
+		dataType: double
+		isHidden
+		lineageTag: 14701241-2325-488c-9c8f-bdb5dae9b022
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tip_amount
+		dataType: double
+		isHidden
+		lineageTag: 36d920de-a7d4-4453-adb0-17fd9a006f1a
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tolls_amount
+		dataType: double
+		isHidden
+		lineageTag: 2ebcbaf6-d357-4e3f-a254-b252a2aa5585
+		summarizeBy: sum
+		sourceColumn: tolls_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column congestion_surcharge
+		dataType: double
+		isHidden
+		lineageTag: b18455d5-4355-4b9f-8a63-b758842b1753
+		summarizeBy: sum
+		sourceColumn: congestion_surcharge
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column airport_fee
+		dataType: double
+		isHidden
+		lineageTag: dde826ad-aca9-46d7-8760-40f00f0868e8
+		summarizeBy: sum
+		sourceColumn: airport_fee
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_amount
+		dataType: double
+		isHidden
+		lineageTag: da7f8f9a-49c5-4e20-8ef9-78a637e88437
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column billable_trips
+		dataType: double
+		isHidden
+		lineageTag: 5f1757a6-de42-4621-865f-b56ff2e2e639
+		summarizeBy: sum
+		sourceColumn: billable_trips
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column card_trips
+		dataType: double
+		isHidden
+		lineageTag: c571659a-2f8d-4a86-8d44-5254618e28cf
+		summarizeBy: sum
+		sourceColumn: card_trips
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column card_tip_amount
+		dataType: double
+		isHidden
+		lineageTag: 515efdb0-fc10-4661-97bd-905dda303d02
+		summarizeBy: sum
+		sourceColumn: card_tip_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column card_fare_amount
+		dataType: double
+		isHidden
+		lineageTag: 28689d00-a265-4ce7-acd2-d60552097ba2
+		summarizeBy: sum
+		sourceColumn: card_fare_amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dq_flag_count
+		dataType: double
+		isHidden
+		lineageTag: 1532c0f5-9266-4fe5-bdff-e8231599a2ab
+		summarizeBy: sum
+		sourceColumn: dq_flag_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_trip_daily_agg = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\fact_trip_daily_agg.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

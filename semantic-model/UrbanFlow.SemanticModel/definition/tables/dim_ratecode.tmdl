@@ -1,0 +1,59 @@
+table dim_ratecode
+	lineageTag: 940075fe-223a-4911-935a-db2dd2d73cdd
+
+	column ratecode_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 137d7f31-3faf-4c4e-bd30-a4e6c4045da8
+		summarizeBy: none
+		sourceColumn: ratecode_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column ratecode_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 130f27ed-0bd6-4fc1-ad3c-33f81802d118
+		summarizeBy: sum
+		sourceColumn: ratecode_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ratecode_name
+		dataType: string
+		lineageTag: 282332ab-50ba-4d39-9189-f8bee47d4ffc
+		summarizeBy: none
+		sourceColumn: ratecode_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_airport
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 90e4f1e6-9554-443d-b465-7d2fd1c693df
+		summarizeBy: none
+		sourceColumn: is_airport
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_segment
+		dataType: string
+		lineageTag: 5b578be8-9400-400f-89ef-1a97baeb7e49
+		summarizeBy: none
+		sourceColumn: service_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_ratecode = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_ratecode.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

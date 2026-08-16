@@ -1,0 +1,117 @@
+table dim_zone
+	lineageTag: 28b1a166-5a66-4f65-b129-60816986a196
+
+	column zone_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e05cbd0-a12e-4f4b-8dbf-9e01e03b533e
+		summarizeBy: none
+		sourceColumn: zone_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b92de1c-127a-4131-8cab-9b21256c1736
+		summarizeBy: sum
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: 504dee80-9352-4b4d-891b-c942a94a97ae
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone
+		dataType: string
+		lineageTag: 419685f4-67ea-45bd-bbe6-77f95d3da66c
+		summarizeBy: none
+		sourceColumn: zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_zone
+		dataType: string
+		lineageTag: ce1a3d4c-4acc-4b46-b926-2371b45da500
+		summarizeBy: none
+		sourceColumn: service_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_real_place
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 675c6b82-39f2-43fa-b7dd-7b4b48983f69
+		summarizeBy: none
+		sourceColumn: is_real_place
+
+		annotation SummarizationSetBy = Automatic
+
+	column row_hash
+		dataType: string
+		isHidden
+		lineageTag: ac175e5a-73e4-49a9-b17a-255b45accf9d
+		summarizeBy: none
+		sourceColumn: row_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cc082291-7f69-49d4-9582-60f87deb5b85
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		variation Variation
+			isDefault
+			relationship: dddb9c64-230e-43e2-9ab3-52f563767c21
+			defaultHierarchy: LocalDateTable_6fc90bd6-f024-4cea-a4f0-32c5d91a4aed.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valid_to
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f7b16d98-4360-4520-a8d9-18256f4d1f43
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		variation Variation
+			isDefault
+			relationship: 2f2c3c4c-30d9-46ed-baa9-cb951a313c94
+			defaultHierarchy: LocalDateTable_49457689-be17-4357-a669-ca2be34573e0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 030c3b72-530f-4c0d-a8d1-b89004a66f6e
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_zone = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_zone.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,52 @@
+table 'View By'
+	lineageTag: 5aa31646-f51d-4dde-91a6-0e3b0f5c9a7d
+
+	column 'View By'
+		lineageTag: 71a72581-b4aa-4bb5-8daf-e13bd8a81631
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'View By Order'
+
+		relatedColumnDetails
+			groupByColumn: 'View By Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'View By Fields'
+		isHidden
+		lineageTag: b29b3373-23fd-4abc-a065-389ee09c75e4
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'View By Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'View By Order'
+		isHidden
+		formatString: 0
+		lineageTag: f9858685-aa2a-4ab5-8d6b-e47c681f9f6d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'View By' = calculated
+		mode: import
+		source =
+				{
+				    ("borough", NAMEOF('dim_zone'[borough]), 0),
+				    ("service_zone", NAMEOF('dim_zone'[service_zone]), 1),
+				    ("daypart", NAMEOF('dim_time'[daypart]), 2),
+				    ("service_segment", NAMEOF('dim_ratecode'[service_segment]), 3),
+				    ("band_label", NAMEOF('dim_weather_band'[band_label]), 4),
+				    ("vendor_name", NAMEOF('dim_vendor'[vendor_name]), 5)
+				}
+
+	annotation PBI_Id = 51cb38c2359745838ae395beb4d403a7
+

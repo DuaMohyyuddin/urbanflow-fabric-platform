@@ -1,6 +1,12 @@
 # Phase 2 Log — Silver Layer
 
-**Date:** 2026-07-29 · **Planned:** Week 3 · **Cost incurred:** $0
+**First built:** 2026-07-29 · **Rebuilt:** 2026-08-15 · **Planned:** Week 3
+**Cost incurred:** $0
+
+> **This log records the original build. The 2026-08-15 rebuild is at the bottom
+> and supersedes several numbers below.** The original is kept intact because the
+> reasoning is still correct and the diff between the two is itself the lesson.
+> Current specification: `docs/silver-spec.md`.
 
 ## Objective
 
@@ -88,3 +94,71 @@ The value of this phase was not the cleansing — it was that three separate
 data-quality errors surfaced during the build and each was caught by a check
 rather than shipped. A Silver layer that merely ran would have encoded all
 three. The invariants are the deliverable; the clean table is a by-product.
+
+---
+
+# Rebuild — 2026-08-15
+
+## Why
+
+The original Silver passed all seven of its invariants and was still wrong in a
+way no invariant could catch: **it carried only `fare_amount` and `total_amount`
+from the fare waterfall.** `extra`, `mta_tax`, `tip_amount`, `tolls_amount` and
+`improvement_surcharge` were dropped at the typing step.
+
+Consequences that were invisible until the columns came back:
+
+- Tip analysis was impossible — the single biggest analytical trap in the dataset
+  could not even be measured.
+- `total_amount` could not be reconciled against its parts, so a 27.8%
+  discrepancy went undetected.
+- "Who gets the money" — the entire revenue model — was unanswerable.
+
+A profiling gap, not a coding error. The notebook was restructured so that
+**every rule sits directly under the cell output that justifies it**, answering
+all 20 questions in the data-understanding checklist rather than the subset that
+happened to get asked.
+
+## What changed
+
+| | Original | Rebuild |
+|---|---|---|
+| Fare columns carried | 2 | **9** + `component_sum` + `total_residual` |
+| Keep-flags | 7 | **11** |
+| Invariants | 7 | **12** |
+| Derived columns | 3 | **8** (adds `pickup_hour`, `is_card_payment`, `is_airport_ratecode`) |
+| Bronze read | schema of first file | **`union_by_name = true`** (ADR-009) |
+| Profiling questions answered | ~12 | **20**, each with visible output |
+| Regression tests | none | **`tests/test_silver.py`** |
+
+Row disposition is unchanged: 9,546,890 clean, 7,887 quarantined, 1 duplicate
+collapsed, 9,554,778 source. Conserved.
+
+## Four findings the original could not have made
+
+1. **`total_amount` does not reconcile** — 27.84% of rows, every residual exactly
+   a published surcharge amount. ADR-006.
+2. **The null block has six markers, not five** — `payment_type = 0` lands on
+   exactly the same 751,962 rows.
+3. **101,629 refund pairs, not 333.** The original figure came from a key
+   definition that was never re-measured. The conclusion was right; the number
+   was not.
+4. **The Bronze read silently drops new columns.** Discovered by testing the
+   failure mode instead of asserting the happy path. ADR-009.
+
+## Two corrections to earlier conclusions
+
+- **store-and-forward.** The rebuild's own first draft repeated a plausible
+  reading — "defect rates broadly in line with normal traffic". Wrong: impossible
+  timestamps run at **125×** the normal rate when the flag is Y. Corrected in
+  `docs/data-quality.md` §10.
+- **Refund pairs.** See above.
+
+## Assessment
+
+The original conclusion — *the invariants are the deliverable* — held up, but
+incompletely. Twelve invariants passing on a table that is missing five columns
+still gives a green build. **An invariant proves the data you kept is
+self-consistent. It says nothing about the data you did not keep.** That gap is
+only closed by profiling every column before deciding which ones matter, which is
+what the rebuilt notebook now does in public.

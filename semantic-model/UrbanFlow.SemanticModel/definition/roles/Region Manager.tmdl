@@ -1,0 +1,7 @@
+role 'Region Manager'
+	modelPermission: read
+
+	tablePermission dim_zone = dim_zone[borough] IN SELECTCOLUMNS ( FILTER ( security_borough, security_borough[user_email] = USERPRINCIPALNAME () ), "b", security_borough[borough] )
+
+	annotation PBI_Id = bd864a9cb82e4f97983d61bc7a3afd8a
+

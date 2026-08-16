@@ -1,0 +1,59 @@
+table dim_time
+	lineageTag: 3ab0d4ad-f064-4e38-b46e-9bcbb095c54e
+
+	column time_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 92596654-4b62-4d56-a9fc-c1abdef51d98
+		summarizeBy: none
+		sourceColumn: time_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: e58dec82-5e4b-4fd0-af73-2390b33338c0
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_label
+		dataType: string
+		lineageTag: 6abcba1d-8c73-487d-9d18-202f36f6c8fb
+		summarizeBy: none
+		sourceColumn: hour_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column daypart
+		dataType: string
+		lineageTag: 27af67eb-93a2-4979-8926-196ab4360277
+		summarizeBy: none
+		sourceColumn: daypart
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_peak
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8feb9dc7-36d5-4f7e-bdab-53743a5c0235
+		summarizeBy: none
+		sourceColumn: is_peak
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_time = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_time.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

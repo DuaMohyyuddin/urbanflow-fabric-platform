@@ -1,0 +1,60 @@
+table dim_payment
+	lineageTag: 41b64cff-319e-4321-9414-8ec370931f2a
+
+	column payment_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 180cc961-78ce-4142-9ca3-4c5e6967a94c
+		summarizeBy: none
+		sourceColumn: payment_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: int64
+		formatString: 0
+		lineageTag: 140ac1bc-b583-4538-912c-d8ec3db06d6d
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_name
+		dataType: string
+		lineageTag: f48d2f00-65bb-407c-9c3f-b2518cc1001b
+		summarizeBy: none
+		sourceColumn: payment_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_revenue_bearing
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e56b789a-6e6d-4830-8431-84007a640d79
+		summarizeBy: none
+		sourceColumn: is_revenue_bearing
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_tip_measurable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4955c1b1-ba76-46e4-add3-225ef5ec6309
+		summarizeBy: none
+		sourceColumn: is_tip_measurable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_payment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_payment.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

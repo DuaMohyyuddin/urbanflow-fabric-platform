@@ -1,0 +1,46 @@
+table security_borough
+	isHidden
+	lineageTag: 1a82614f-fc83-4158-999e-cae23cdbbdaa
+
+	column user_email
+		dataType: string
+		lineageTag: d56c74d3-98a5-42c6-8481-7587004875f5
+		summarizeBy: none
+		sourceColumn: user_email
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: 81c77d48-a792-413a-83b4-c1f136658764
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column manager_name
+		dataType: string
+		lineageTag: 3c4deb3e-2243-430b-a5d3-ecf10f745015
+		summarizeBy: none
+		sourceColumn: manager_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition security_borough = m
+		mode: import
+		source =
+				let
+				    Source  = Csv.Document (
+				                  File.Contents ( RepoRoot & "\semantic-model\security_borough.csv" ),
+				                  [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ] ),
+				    Headers = Table.PromoteHeaders ( Source, [ PromoteAllScalars = true ] ),
+				    Typed   = Table.TransformColumnTypes ( Headers,
+				                  { { "user_email", type text }, { "borough", type text },
+				                    { "manager_name", type text } } )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,52 @@
+table Metric
+	lineageTag: f524b055-91c0-4920-8485-d4a7428c79b6
+
+	column Metric
+		lineageTag: adb7902c-7c6c-4b73-b5a6-a3b7a01bf37b
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Fields'
+		isHidden
+		lineageTag: 428f80ea-fd1f-4844-bbba-8e1a62b11327
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Order'
+		isHidden
+		formatString: 0
+		lineageTag: 11eacae9-cd1b-4bf1-96c2-ae49b1412916
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    ("Trips", NAMEOF('fact_trip'[Trips]), 0),
+				    ("Total Revenue", NAMEOF('fact_trip'[Total Revenue]), 1),
+				    ("Passengers", NAMEOF('fact_trip'[Passengers]), 2),
+				    ("Revenue per Trip", NAMEOF('fact_trip'[Revenue per Trip]), 3),
+				    ("Tip Rate % (card only)", NAMEOF('fact_trip'[Tip Rate % (card only)]), 4),
+				    ("Airport Revenue %", NAMEOF('fact_trip'[Airport Revenue %]), 5)
+				}
+
+	annotation PBI_Id = 8f486987fe98439793fb1f25f9572dde
+

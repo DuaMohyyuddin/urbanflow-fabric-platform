@@ -1,0 +1,17 @@
+user_email,borough,manager_name
+manhattan.manager@urbanflow.demo,Manhattan,Manhattan Region Manager
+brooklyn.manager@urbanflow.demo,Brooklyn,Brooklyn Region Manager
+queens.manager@urbanflow.demo,Queens,Queens Region Manager
+bronx.manager@urbanflow.demo,Bronx,Bronx Region Manager
+staten.manager@urbanflow.demo,Staten Island,Staten Island Region Manager
+outer.manager@urbanflow.demo,EWR,Outer Airports Manager
+outer.manager@urbanflow.demo,Unknown,Outer Airports Manager
+outer.manager@urbanflow.demo,N/A,Outer Airports Manager
+nyc.director@urbanflow.demo,Manhattan,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,Brooklyn,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,Queens,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,Bronx,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,Staten Island,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,EWR,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,Unknown,NYC Director (all boroughs)
+nyc.director@urbanflow.demo,N/A,NYC Director (all boroughs)

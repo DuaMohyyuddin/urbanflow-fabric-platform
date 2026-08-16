@@ -1,0 +1,55 @@
+relationship dddb9c64-230e-43e2-9ab3-52f563767c21
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_zone.valid_from
+	toColumn: LocalDateTable_6fc90bd6-f024-4cea-a4f0-32c5d91a4aed.Date
+
+relationship 2f2c3c4c-30d9-46ed-baa9-cb951a313c94
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_zone.valid_to
+	toColumn: LocalDateTable_49457689-be17-4357-a669-ca2be34573e0.Date
+
+relationship 15f4261d-91ad-a543-f10c-211c867dfb45
+	fromColumn: fact_trip.date_sk
+	toColumn: dim_date.date_sk
+
+relationship 1487d4bc-9836-69e3-7270-510c3af2f122
+	fromColumn: fact_trip.time_sk
+	toColumn: dim_time.time_sk
+
+relationship a83e44d9-a5cc-f911-a755-d9dd02bd4694
+	fromColumn: fact_trip.pickup_zone_sk
+	toColumn: dim_zone.zone_sk
+
+relationship 87e0fd25-46b0-b04d-5914-bc9522b57096
+	isActive: false
+	fromColumn: fact_trip.dropoff_zone_sk
+	toColumn: dim_zone.zone_sk
+
+relationship 55b6c7d1-479e-373b-cb38-3e3bc706289a
+	fromColumn: fact_trip.vendor_sk
+	toColumn: dim_vendor.vendor_sk
+
+relationship dc2c273d-f0e0-5b1d-19ef-a6230e8fdc03
+	fromColumn: fact_trip.payment_sk
+	toColumn: dim_payment.payment_sk
+
+relationship 86204d06-4049-a2fd-52dd-22c1c666901a
+	fromColumn: fact_trip.ratecode_sk
+	toColumn: dim_ratecode.ratecode_sk
+
+relationship 4929fa06-cec7-9477-bcc6-f1f97518cbf4
+	fromColumn: fact_trip.weather_band_sk
+	toColumn: dim_weather_band.weather_band_sk
+
+relationship 063ffb41-1780-8e83-3675-b3f29c6dca80
+	fromColumn: fact_trip_daily_agg.date_sk
+	toColumn: dim_date.date_sk
+
+relationship 63385680-46d9-1e4f-e66a-5707aa2cc1ae
+	fromColumn: fact_trip_daily_agg.pickup_zone_sk
+	toColumn: dim_zone.zone_sk
+
+relationship 67b1a21e-3d2e-c2e3-7d5a-70dc58197eec
+	fromColumn: fact_trip_daily_agg.ratecode_sk
+	toColumn: dim_ratecode.ratecode_sk
+

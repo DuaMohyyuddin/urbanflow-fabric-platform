@@ -21,8 +21,18 @@ from tqdm import tqdm
 TRIP_BASE = "https://d37ci6vzurychx.cloudfront.net/trip-data"
 ZONE_URL = "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
 
-# Start with one quarter. Widen once the schema and quality rules are known.
+# The declared build window. Bronze globs 'yellow_tripdata_2024-*.parquet', so
+# ONLY these months feed Silver and Gold. Widening this is a scope decision that
+# changes every documented row count — do it deliberately, not by accident.
 MONTHS = ["2024-01", "2024-02", "2024-03"]
+
+# Schema-drift evidence, NOT part of the build window.
+#
+# The TLC added `cbd_congestion_fee` to the yellow files from 2025 onward. ADR-009
+# proves the Bronze read survives that using synthetic Parquet fixtures; this file
+# proves it against the real thing. It is deliberately outside the 2024 glob so it
+# cannot leak into Silver, and tests/test_schema_drift.py skips if it is absent.
+DRIFT_MONTHS = ["2025-01"]
 
 OUT = Path("data/raw")
 
@@ -69,6 +79,10 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
     for month in MONTHS:
+        download_trips(month)
+
+    # Outside the build window on purpose — see DRIFT_MONTHS above.
+    for month in DRIFT_MONTHS:
         download_trips(month)
 
     download_zone_lookup()

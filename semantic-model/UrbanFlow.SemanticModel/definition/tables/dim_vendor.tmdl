@@ -1,0 +1,51 @@
+table dim_vendor
+	lineageTag: b9bed215-dcea-4716-8076-ed6cced71e35
+
+	column vendor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6ac87bd8-c037-414b-aada-283eaa60949c
+		summarizeBy: none
+		sourceColumn: vendor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9612acce-50d6-42b4-b1b5-9b150b17b970
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_name
+		dataType: string
+		lineageTag: ade84243-b667-4cc1-9c44-4cd58f593493
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_documented
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 814bb28e-80a5-4819-9166-1cd4b8a3594b
+		summarizeBy: none
+		sourceColumn: is_documented
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vendor = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_vendor.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

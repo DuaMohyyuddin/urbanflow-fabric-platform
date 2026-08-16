@@ -1,0 +1,608 @@
+table fact_trip
+	lineageTag: bf53e666-d6c0-4b23-887c-ecb1b6e41c24
+
+	/// One row = one completed metered trip. Not passengers, not vehicles.
+	measure Trips = COUNTROWS ( fact_trip )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: b4cef3ab-dafd-41e2-a577-2b61b28c63ed
+
+	/// SUM, not SUMX: ~751k rows have NULL passenger_count (driver did not enter one). SUM correctly ignores them rather than treating them as zero.
+	measure Passengers = SUM ( fact_trip[passenger_count] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 12c2ce1a-3d93-4661-9e9a-647908bb6366
+
+	/// Target 1.229. Trips and Passengers diverge on every visual — the answer is the grain.
+	measure 'Passengers per Trip' = DIVIDE ( [Passengers], [Trips] )
+		formatString: #,0.000
+		displayFolder: Volume
+		lineageTag: cb1c8573-738f-45fb-a445-ec009f23ff54
+
+	/// total_amount > 0 AND trip_distance > 0.
+	measure 'Billable Trips' = CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[is_billable] = TRUE ) )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 0bd89c04-44fb-4f44-bde8-abd911668335
+
+	/// Target 96.66%.
+	measure 'Billable Trip %' = DIVIDE ( [Billable Trips], [Trips] )
+		formatString: 0.00%
+		displayFolder: Volume
+		lineageTag: 4dc7101a-8b7b-4c8c-95f8-a0ed8c310481
+
+	/// AUTHORITATIVE revenue figure. Never rebuild it from the components — they do not sum to it for 27.8% of rows (ADR-006).
+	measure 'Total Revenue' = SUM ( fact_trip[total_amount] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: ded6a8f6-b79b-400c-be73-a66bfb8a6125
+
+	/// The metered time-and-distance charge only.
+	measure 'Fare Revenue' = SUM ( fact_trip[fare_amount] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: a3e3598a-415d-49c8-b268-f6c2277de442
+
+	/// Card tips only — cash tips are not recorded anywhere in TLC data.
+	measure Tips = SUM ( fact_trip[tip_amount] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: 62ae52e6-650f-49d8-a54f-fd6363de8851
+
+	/// Pass-through.
+	measure Tolls = SUM ( fact_trip[tolls_amount] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: c088c270-3633-4203-ac81-9da79993ef34
+
+	/// MTA, improvement, congestion and airport fees. Mostly pass-through, not operator revenue.
+	measure Surcharges = SUM ( fact_trip[extra] ) + SUM ( fact_trip[mta_tax] ) + SUM ( fact_trip[improvement_surcharge] ) + SUM ( fact_trip[congestion_surcharge] ) + SUM ( fact_trip[airport_fee] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: 0b0416f1-f5ac-405b-b6fa-b21a0b497981
+
+	/// Target $26.86. Honest substitute for the charter's 'revenue per vehicle hour', which is not derivable — TLC data has no vehicle.
+	measure 'Revenue per Trip' = DIVIDE ( [Total Revenue], [Trips] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: f135b722-706b-4873-a3bf-8c154514246f
+
+	/// Negative by design. 115,869 disputes, voids and no-charges.
+	measure Refunds = CALCULATE ( [Total Revenue], KEEPFILTERS ( fact_trip[total_amount] < 0 ) )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: d38c237b-c96a-4c51-8938-c4d255ae37fc
+
+	measure 'Refund Trips' = CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[total_amount] < 0 ) )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 0114aede-7340-4bbf-a8ca-39d6fe867dfe
+
+	/// Before refunds. Gross minus Refunds = Total Revenue.
+	measure 'Gross Revenue' = CALCULATE ( [Total Revenue], KEEPFILTERS ( fact_trip[total_amount] > 0 ) )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: f518d5b4-cf6a-4655-badc-785533d389c5
+
+	measure 'Card Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_payment[is_tip_measurable] = TRUE ) )
+		formatString: #,0
+		displayFolder: Tips
+		lineageTag: 6a0e2fae-4eb3-4bdb-b120-5381d6343df6
+
+	/// Target 22.40%. THE published tipping metric. Scope comes from the dimension attribute so it is set once and cannot be mistyped (ADR-007).
+	measure 'Tip Rate % (card only)' = CALCULATE ( DIVIDE ( [Tips], [Fare Revenue] ), KEEPFILTERS ( dim_payment[is_tip_measurable] = TRUE ), KEEPFILTERS ( fact_trip[fare_amount] > 0 ) )
+		formatString: 0.00%
+		displayFolder: Tips
+		lineageTag: 413421ac-c2aa-44c8-9e34-2b6dd93e6c16
+
+	measure 'Avg Tip per Card Trip' = CALCULATE ( AVERAGE ( fact_trip[tip_amount] ), KEEPFILTERS ( dim_payment[is_tip_measurable] = TRUE ) )
+		formatString: $#,0.00
+		displayFolder: Tips
+		lineageTag: 8c7bb110-c513-451f-9dcb-4c6941bcf10f
+
+	/// TRAP, KEPT DELIBERATELY. Reads 17.61% vs the correct 22.40% because cash tips are absent and cash trips drag the denominator down. An unscoped tip rate is a payment-method metric in disguise. Hidden; documented so it is not rediscovered.
+	measure 'Tip Rate % (UNSCOPED - do not publish)' = CALCULATE ( DIVIDE ( [Tips], [Fare Revenue] ), KEEPFILTERS ( fact_trip[fare_amount] > 0 ) )
+		formatString: 0.00%
+		isHidden
+		displayFolder: Tips
+		lineageTag: 474700f6-35e3-4db3-ac88-6b584fda7197
+
+	measure 'Total Miles' = SUM ( fact_trip[trip_distance] )
+		formatString: #,0.00
+		displayFolder: Distance & Duration
+		lineageTag: 7a56cb4c-70ea-4517-80cd-19aa5d4a439f
+
+	/// Target 1.74 mi. MEDIAN, never AVERAGE — 122 rows out of 9.55M inflate the mean 4x and reverse findings (ADR-006). Slow on 9.5M rows; first candidate for tuning.
+	measure 'Median Trip Distance' = CALCULATE ( MEDIAN ( fact_trip[trip_distance] ), KEEPFILTERS ( fact_trip[is_billable] = TRUE ) )
+		formatString: #,0.00
+		displayFolder: Distance & Duration
+		lineageTag: 5cbf6096-2ff3-4783-a4e2-cfe1c2a2c4d5
+
+	/// Duration is NON-ADDITIVE. Average or median only; summing minutes is meaningless.
+	measure 'Median Trip Duration (min)' = CALCULATE ( MEDIAN ( fact_trip[trip_duration_min] ), KEEPFILTERS ( fact_trip[is_billable] = TRUE ) )
+		formatString: #,0.0
+		displayFolder: Distance & Duration
+		lineageTag: 049e070e-6f0a-4170-ac07-082fd249449e
+
+	/// Target $8.33. Excludes zero-distance trips, which destroy any per-mile ratio.
+	measure 'Revenue per Mile' = CALCULATE ( DIVIDE ( [Total Revenue], [Total Miles] ), KEEPFILTERS ( fact_trip[is_billable] = TRUE ) )
+		formatString: $#,0.00
+		displayFolder: Distance & Duration
+		lineageTag: 867c1239-3a24-4e35-95ef-703fe56f8dcb
+
+	/// Target 12.71 mph. A sanity check on the data as much as a business metric.
+	measure 'Avg Speed (mph)' = CALCULATE ( DIVIDE ( [Total Miles], DIVIDE ( SUM ( fact_trip[trip_duration_min] ), 60 ) ), KEEPFILTERS ( fact_trip[is_billable] = TRUE ), KEEPFILTERS ( fact_trip[trip_duration_min] > 0 ) )
+		formatString: #,0.00
+		displayFolder: Distance & Duration
+		lineageTag: 67ff8f82-b07e-4163-8909-6d1c79bfe98b
+
+	/// TRAP, KEPT DELIBERATELY. Reads 3.22 mi vs the correct median of 1.74 mi. Hidden. Kept next to the correct version so the error stays documented.
+	measure 'Avg Trip Distance (DO NOT USE)' = AVERAGE ( fact_trip[trip_distance] )
+		formatString: #,0.00
+		isHidden
+		displayFolder: Distance & Duration
+		lineageTag: b5a3cd00-41c2-4dda-800b-db4b5204c5cc
+
+	/// Rate codes 2 (JFK) and 3 (Newark). Geography-free detection.
+	measure 'Airport Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_ratecode[is_airport] = TRUE ) )
+		formatString: #,0
+		displayFolder: Segments
+		lineageTag: abfd634e-2669-4d5d-ac4e-cdcccb981f68
+
+	measure 'Airport Revenue' = CALCULATE ( [Total Revenue], KEEPFILTERS ( dim_ratecode[is_airport] = TRUE ) )
+		formatString: $#,0.00
+		displayFolder: Segments
+		lineageTag: c80de73a-7803-4597-acf0-8e03c6cf5937
+
+	/// Target 11.74% from 3.49% of trips. REMOVEFILTERS on the denominator keeps the percentage against TOTAL revenue even when a ratecode slicer is applied — without it the measure returns 100% inside its own filter context.
+	measure 'Airport Revenue %' = DIVIDE ( [Airport Revenue], CALCULATE ( [Total Revenue], REMOVEFILTERS ( dim_ratecode ) ) )
+		formatString: 0.00%
+		displayFolder: Segments
+		lineageTag: e080d38e-7846-402c-919c-b26e2302a7c5
+
+	/// Target $90.49 vs $26.86 overall. Airport is a structurally different business.
+	measure 'Airport Avg Fare' = DIVIDE ( [Airport Revenue], [Airport Trips] )
+		formatString: $#,0.00
+		displayFolder: Segments
+		lineageTag: 466d8ff6-81e8-4594-b5c2-73d490ffd1ac
+
+	measure 'Peak Hour Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_time[is_peak] = TRUE ) )
+		formatString: #,0
+		displayFolder: Segments
+		lineageTag: d4257baf-7008-4105-a998-adf0504a3a2e
+
+	measure 'Weekend Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_date[is_weekend] = TRUE ) )
+		formatString: #,0
+		displayFolder: Segments
+		lineageTag: bb542a10-8e9f-4cac-b2f1-f78fe0c27700
+
+	/// In a Q1 window 'adverse' is dominated by Freezing, not rain. Compare within a daypart — uncontrolled, the effect reverses.
+	measure 'Adverse Weather Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_weather_band[is_adverse] = TRUE ) )
+		formatString: #,0
+		displayFolder: Segments
+		lineageTag: 6d4ab185-4e35-4589-99c3-4544d7b195a8
+
+	measure 'Flagged Trips' = CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[dq_flag_count] > 0 ) )
+		formatString: #,0
+		displayFolder: Data Quality
+		lineageTag: b0a37ca1-77c6-4d16-a09c-26303f958416
+
+	/// Target 32.16%. Flagged does not mean bad — it means a rule was recorded.
+	measure 'Flagged Trip %' = DIVIDE ( [Flagged Trips], [Trips] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 6a2020d8-fb35-4e51-93a7-ef3c09b11ab7
+
+	/// THE quality visual. By month it runs 4.73% -> 6.17% -> 11.90%: a phased vendor rollout, on track to pass 25% within a year. A trend to monitor, not a number to check.
+	measure 'Null Block %' = DIVIDE ( CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[is_null_block] = TRUE ) ), [Trips] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 2cb29783-9dc9-4487-b330-406e0e040a21
+
+	measure 'Zero Distance %' = DIVIDE ( CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[is_zero_distance] = TRUE ) ), [Trips] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 80f577e9-4561-43e6-9781-be6e6f4b5ef4
+
+	/// total_amount minus the sum of its eight components. Target -$3,240,060.95. Every residual is exactly a published surcharge amount (ADR-006).
+	measure 'Reconciliation Gap' = SUM ( fact_trip[total_residual] )
+		formatString: $#,0.00
+		displayFolder: Data Quality
+		lineageTag: cf5e7c09-978d-49d1-a4ef-e7e000f39d66
+
+	/// Target 27.84%.
+	measure 'Unreconciled Trip %' = DIVIDE ( CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[is_total_mismatch] = TRUE ) ), [Trips] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: cda0bf71-dabf-4629-bc8e-51b3ec9ee2c5
+
+	/// LocationID 264 (Unknown) and 265 (Outside of NYC) are catch-alls.
+	measure 'Non-Place Zone Trips' = CALCULATE ( [Trips], KEEPFILTERS ( fact_trip[is_non_place_zone] = TRUE ) )
+		formatString: #,0
+		displayFolder: Data Quality
+		lineageTag: aad785c9-a245-4018-bc15-2d113e516c23
+
+	/// 751,397 — the null block, whose rate code is not reported.
+	measure 'Unknown Ratecode Trips' = CALCULATE ( [Trips], KEEPFILTERS ( dim_ratecode[ratecode_sk] = -1 ) )
+		formatString: #,0
+		displayFolder: Data Quality
+		lineageTag: d6cb6140-72bf-4a07-8b51-9d81577c3dcb
+
+	measure 'Revenue MTD' = TOTALMTD ( [Total Revenue], dim_date[date] )
+		formatString: $#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: c45d4a6b-5755-4dc7-a3a5-8fde4eaf1bb9
+
+	/// CORRECTLY BLANK. The model holds one quarter; there is no prior year. Not a bug - the reason to widen the data window before shipping a YoY visual.
+	measure 'Revenue PY' = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: $#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: 12d10dc6-619f-40b6-bdd9-8566c3f6b93d
+
+	/// Blank until the window spans a year boundary.
+	measure 'Revenue YoY %' = DIVIDE ( [Total Revenue] - [Revenue PY], [Revenue PY] )
+		formatString: 0.00%
+		displayFolder: Time Intelligence
+		lineageTag: a0d16dc2-e71f-49c8-91fc-c9b90590bb18
+
+	measure 'Revenue Rolling 28d' = CALCULATE ( [Total Revenue], DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -28, DAY ) )
+		formatString: $#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: 03c604ce-bc47-483e-9e54-81963be05f40
+
+	/// Activates the inactive dropoff relationship.
+	measure 'Revenue by Dropoff Zone' = CALCULATE ( [Total Revenue], USERELATIONSHIP ( fact_trip[dropoff_zone_sk], dim_zone[zone_sk] ) )
+		formatString: $#,0.00
+		displayFolder: Zone Flow
+		lineageTag: 4ba6df8e-35ab-460c-b34a-ab14ae57b2e7
+
+	measure 'Trips by Dropoff Zone' = CALCULATE ( [Trips], USERELATIONSHIP ( fact_trip[dropoff_zone_sk], dim_zone[zone_sk] ) )
+		formatString: #,0
+		displayFolder: Zone Flow
+		lineageTag: 140e4f52-f61c-4522-90aa-eb3028345093
+
+	/// Positive = the zone absorbs more trips than it originates, so vehicles accumulate there. The closest batch data gets to the charter's 'idle vehicles' question — a PROXY, not the real measure. The real one needs the telemetry stream (Phase 6b).
+	measure 'Net Zone Flow' = [Trips by Dropoff Zone] - [Trips]
+		formatString: #,0
+		displayFolder: Zone Flow
+		lineageTag: 34018883-c11d-494d-aad1-a4c56f0a10b9
+
+	column date_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a988b73d-637e-422d-9c50-0dc35894fa6d
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90a7883d-ebe9-42ea-a105-fa4a4281bc0e
+		summarizeBy: none
+		sourceColumn: time_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_zone_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78433a49-7674-445d-bf23-f4e882e53498
+		summarizeBy: none
+		sourceColumn: pickup_zone_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_zone_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b8ef583e-5b86-4d33-890c-8aad90571b59
+		summarizeBy: sum
+		sourceColumn: dropoff_zone_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f0bfa51-28da-4f92-9ac8-03f820d6f0e4
+		summarizeBy: none
+		sourceColumn: vendor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9fb5dab9-671d-4b75-9f74-ef691769c277
+		summarizeBy: none
+		sourceColumn: payment_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column ratecode_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 70861ea4-7759-4b05-acdd-25bc16fd452a
+		summarizeBy: none
+		sourceColumn: ratecode_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_band_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6726dbdc-7158-4836-92b4-4edf1d1843df
+		summarizeBy: none
+		sourceColumn: weather_band_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column passenger_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 04a06c86-d8ad-4ca2-aff4-f3da413778fd
+		summarizeBy: sum
+		sourceColumn: passenger_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_distance
+		dataType: double
+		lineageTag: 7cb83a50-94ec-41b1-9fbb-dc1c8d81f171
+		summarizeBy: sum
+		sourceColumn: trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column trip_duration_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c1fb013-0cd8-453e-b206-fd08cfa8c4f5
+		summarizeBy: sum
+		sourceColumn: trip_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column fare_amount
+		dataType: double
+		lineageTag: 12b410d0-69fc-4ccf-85a9-d95f3323ffaf
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column extra
+		dataType: double
+		lineageTag: d5677665-610c-4523-9b6d-3d24eb4fcd80
+		summarizeBy: sum
+		sourceColumn: extra
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mta_tax
+		dataType: double
+		lineageTag: 3a901813-cdfd-492c-9220-bf1b2d3e5082
+		summarizeBy: sum
+		sourceColumn: mta_tax
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tip_amount
+		dataType: double
+		lineageTag: 69b2eb3b-b80d-4f2d-96dc-675bab076efe
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tolls_amount
+		dataType: double
+		lineageTag: 8eb72954-8851-4d4e-b73f-84d35ed98338
+		summarizeBy: sum
+		sourceColumn: tolls_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column improvement_surcharge
+		dataType: double
+		lineageTag: dfae20d0-7abf-43fa-8285-579db82c05c2
+		summarizeBy: sum
+		sourceColumn: improvement_surcharge
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column congestion_surcharge
+		dataType: double
+		lineageTag: 40db4bc3-47c2-4eaf-9cb2-9e5b67144c8c
+		summarizeBy: sum
+		sourceColumn: congestion_surcharge
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column airport_fee
+		dataType: double
+		lineageTag: a3743e49-3c64-4e84-89e5-61a97692acad
+		summarizeBy: sum
+		sourceColumn: airport_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_amount
+		dataType: double
+		lineageTag: 429a25b8-910e-4f6e-8a4d-878e377826bf
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column component_sum
+		dataType: double
+		lineageTag: 4835d8f1-16b4-4fc4-9321-e03deaa7c8cb
+		summarizeBy: sum
+		sourceColumn: component_sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_residual
+		dataType: double
+		lineageTag: fce2ea38-960d-4e44-aada-8b418839719b
+		summarizeBy: sum
+		sourceColumn: total_residual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_billable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 45629ac7-9ab7-44a6-a32b-63de1b51d6d3
+		summarizeBy: none
+		sourceColumn: is_billable
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_card_payment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 157a4915-1c58-4251-b42d-4e34d97af118
+		summarizeBy: none
+		sourceColumn: is_card_payment
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_airport_ratecode
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01b7bf51-934d-41bf-be85-f589fd023257
+		summarizeBy: none
+		sourceColumn: is_airport_ratecode
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_and_fwd
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9cbd0473-c91e-4bee-8afc-31573f963408
+		summarizeBy: none
+		sourceColumn: store_and_fwd
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_null_block
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: edc84c66-e4c1-49b0-8a85-c648297a9f51
+		summarizeBy: none
+		sourceColumn: is_null_block
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_zero_distance
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4f85ae41-2d25-42ae-a102-fe73304af80f
+		summarizeBy: none
+		sourceColumn: is_zero_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_zero_passengers
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 97db9580-7afe-42cb-abe9-6f012cefd8a5
+		summarizeBy: none
+		sourceColumn: is_zero_passengers
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_negative_amount
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ac9753f1-ad77-481b-b595-033241b97cab
+		summarizeBy: none
+		sourceColumn: is_negative_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_non_place_zone
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2af4570d-aabc-4286-bfd5-e3e66c335297
+		summarizeBy: none
+		sourceColumn: is_non_place_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_total_mismatch
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 88368c09-8fc6-41da-9307-f40793043413
+		summarizeBy: none
+		sourceColumn: is_total_mismatch
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_out_of_period
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bf5b3fbf-38f6-45a2-a895-0dd843b7a051
+		summarizeBy: none
+		sourceColumn: is_out_of_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_flag_count
+		dataType: int64
+		formatString: 0
+		lineageTag: a1e43fcc-6e13-468a-af50-79656f717092
+		summarizeBy: sum
+		sourceColumn: dq_flag_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_trip = m
+		mode: import
+		source =
+				let
+				    Source  = Parquet.Document ( File.Contents ( RepoRoot & "\exports\fact_trip.parquet" ) ),
+				    Trimmed = Table.RemoveColumns ( Source, { "trip_sk", "trip_id", "pickup_ts", "dropoff_ts" } )
+				in
+				    Trimmed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

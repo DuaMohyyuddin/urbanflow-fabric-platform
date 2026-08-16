@@ -4,9 +4,17 @@
 **Rows profiled:** 9,554,778
 **Method:** DuckDB queried the raw Parquet files in place — no server, no
 credentials, no data movement, no cost.
-**Notebooks:** `notebooks/01_profile_bronze.ipynb` (profiling),
-`notebooks/02_silver_build.ipynb` (Silver build and invariants)
-**First written:** 2026-07-24 · **Updated:** 2026-07-29 (Phase 2)
+**Notebooks:** `notebooks/02_silver_build.ipynb` — profiling *and* build, with
+every finding below carried as cell output next to the rule it justifies
+**First written:** 2026-07-24 · **Updated:** 2026-08-15 (Phase 2–3 rebuild)
+
+> **Revision note.** This document originally recorded 12 findings (Q1–Q12) from
+> a Bronze profile that carried only `fare_amount` and `total_amount` forward.
+> The 2026-08-15 rebuild carried the full fare waterfall and re-profiled against
+> all 20 questions in the data-understanding checklist. Three things changed:
+> **one figure was wrong** (Q12, refund pairs), **one conclusion was wrong**
+> (Q20, store-and-forward), and **four findings are new** (Q13–Q16 below).
+> Superseded numbers are struck through rather than deleted.
 
 ---
 
@@ -57,6 +65,10 @@ The declared window is January–March 2024. The observed range is 22 years.
 | Q10 | VendorID = 6 | 720 | 0.01% | **Keep + flag** | Not in the TLC data dictionary, which defines 1 and 2 only. |
 | Q11 | Orphan PULocationID | 0 | 0.00% | **No action** | Referential integrity is clean. |
 | Q12 | Duplicates | see section 5 | — | **Collapse exact, keep refund pairs** | See correction below. |
+| Q13 | `total_amount` ≠ sum of components | 2,659,608 | 27.84% | **Keep + flag** | Every residual is exactly a published surcharge. See section 9. **ADR-006** |
+| Q14 | store_and_fwd = Y predicts bad timestamps | 36,869 | 0.39% | **Not a rule** | 125× the impossible-duration rate. Descriptive column + report segmentation. See section 10. |
+| Q15 | 264/265 are not places | 93,372 | 1.00% | **Keep + flag** | Catch-alls, not locations. `is_real_place` on `dim_zone`. |
+| Q16 | Tip rate over all trips understates card tipping | — | — | **Scope every tip measure** | 17.60% vs 22.39%. Cash tips are absent. See section 11. |
 
 > Q7 count is 4,916 as measured in Phase 2 after the passenger_count = 0 to
 > NULL mapping shifted a boundary; Phase 1 reported 4,907. The 9-row
@@ -168,20 +180,34 @@ tells you nothing — see docs/lessons.md.
 
 ---
 
-## 5. Q12 — duplicates, corrected in Phase 2
+## 5. Q12 — duplicates, corrected twice
 
-The Phase 1 duplicate check used 6 columns and reported **1 probable
-duplicate**. The Phase 2 trip_id hash uses 9 business columns, including
-signed total_amount and payment_type, and revealed the fuller picture:
+The Phase 1 check used 6 columns and reported 1 probable duplicate. The Phase 2
+`trip_id` hash uses 9 business columns including signed `total_amount` and
+`payment_type`. The 2026-08-15 rebuild measured both keys side by side on the
+same data:
 
-- **333 refund pairs.** A +N charge and its -N reversal at an identical
-  timestamp, same pickup, same dropoff, same everything except the sign of
-  total_amount. These are **distinct financial transactions, not
-  duplicates.** They were being collapsed only because the first hash
-  excluded total_amount. Adding it separates them. They are **retained**.
-- **1 genuine duplicate.** Two byte-identical rows — same trip recorded twice
-  at source. This carries no information and is **collapsed** to one row
-  (ADR-004).
+| Key | Rows collapsed |
+|---|---:|
+| business columns **without** money | 101,631 |
+| business columns **with** signed money (`trip_id`) | 1 |
+
+Of the 101,631 groups the money-free key collapses, **101,629 are refund pairs**
+— a +N charge and its −N reversal at an identical timestamp, same pickup, same
+dropoff, same everything except the sign. These are **distinct financial
+transactions, not duplicates**, and they are retained. The figure is consistent
+with the 115,869 negative totals found in Q3.
+
+The single remaining collision is two byte-identical rows — one trip recorded
+twice at source. It carries no information and is **collapsed** (ADR-004).
+
+> **Correction.** The Phase 2 original recorded ~~333 refund pairs~~. That figure
+> came from a different key definition and was never re-measured. The correct
+> figure is **101,629**. The *conclusion* — that the signed amount must be in the
+> business key — was right, and is unchanged.
+
+The lesson stands: a business key must include the columns that make two rows
+genuinely different. For financial data, the signed amount is one of them.
 
 The lesson: a business key must include the columns that make two rows
 genuinely different. For financial data, the signed amount is one of them.
@@ -191,8 +217,9 @@ See docs/lessons.md.
 
 ## 6. Rules for the Silver layer
 
-All of these are implemented in notebooks/02_silver_build.ipynb and enforced
-by seven invariants that pass on every run.
+All of these are implemented in `notebooks/02_silver_build.ipynb` and enforced by
+**twelve invariants** that pass on every run, mirrored as a regression suite in
+`tests/test_silver.py`.
 
 1. **Every row carries a dq_flags array.** Nothing is silently dropped. A row
    is flagged, quarantined, or clean — and the reason is recorded.
@@ -220,22 +247,108 @@ by seven invariants that pass on every run.
 
 | # | Invariant | Result |
 |---|---|---|
-| 1 | silver + quarantine + collapsed duplicates = source | PASS |
-| 2 | No trip_id appears in both tables | PASS |
-| 3 | Every quarantined row has at least one quarantine flag | PASS |
-| 4 | dq_flags is never NULL | PASS |
-| 5 | No clean row breaks a quarantine rule | PASS |
-| 6 | partition_date always derives from pickup | PASS |
-| 7 | trip_id is unique in silver_trip | PASS |
+| S1 | silver + quarantine + collapsed duplicates = source | PASS |
+| S2 | No trip_id appears in both tables | PASS |
+| S3 | Every quarantined row has at least one quarantine flag | PASS |
+| S4 | dq_flags is never NULL | PASS |
+| S5 | No clean row breaks a quarantine rule | PASS |
+| S6 | partition_date always derives from pickup | PASS |
+| S7 | trip_id is unique in silver_trip | PASS |
+| S8 | No money column is NULL where Bronze had a value | PASS |
+| S9 | component_sum + total_residual = total_amount | PASS |
+| S10 | pickup_hour is always 0–23 | PASS |
+| S11 | Every location id resolves to silver_zone | PASS |
+| S12 | Revenue is conserved from Bronze to Silver + quarantine | PASS |
 
 Row disposition: 9,546,890 clean, 7,887 quarantined, 1 duplicate collapsed,
 9,554,778 source. Conserved.
 
-## 8. Open questions
+## 8. Rule 11 — schema drift is tested, not assumed
 
-- Does the null-block rate keep climbing past March 2024?
-- Is VendorID 6 a new entrant, a test harness, or a coding error?
-- Why is the null block concentrated in specific zones at 40x the rate of
-  others?
-- Are the 122 corrupt-distance rows recoverable from pickup/dropoff zone
-  pairs, or should they be quarantined outright in a later pass?
+The Bronze read uses `union_by_name = true`. Without it, DuckDB takes the schema
+of the first file in a glob and **silently discards** any column a later file
+adds — no error, no warning, no row-count change, and every invariant above still
+passes. The TLC adds `cbd_congestion_fee` from 2025. See **ADR-009** and
+`tests/test_schema_drift.py`.
+
+## 9. Q13 — the fare waterfall does not add up
+
+Only measurable once all eight components were carried forward. **27.84% of rows
+do not reconcile**, and the residuals are not noise — every one is exactly a
+published surcharge amount:
+
+| Class | Rows | % |
+|---|---:|---:|
+| reconciles exactly | 6,895,170 | 72.16 |
+| parts exceed total by 2.50 (congestion surcharge) | 1,836,204 | 19.22 |
+| parts fall short by 2.50 (`congestion_surcharge` NULL) | 694,872 | 7.27 |
+| parts exceed total by 4.25 (both surcharges) | 72,420 | 0.76 |
+| parts exceed total by 1.75 (airport fee) | 53,369 | 0.56 |
+| other | 2,743 | 0.03 |
+
+Two mechanisms on two populations: the **+2.50** class is the null block, where
+the vendor did not report the breakdown; the **−2.50** class is ordinary rows
+where the surcharge is populated but `total_amount` does not increase by it.
+
+**`total_amount` is authoritative. The components are not additive to it.**
+`component_sum` and `total_residual` are persisted so this is measurable rather
+than rumoured. See **ADR-006**.
+
+## 10. Q14 — store-and-forward is a predictor, not a defect
+
+| `store_and_fwd_flag` | Rows | zero distance | negative total | **impossible time** |
+|---|---:|---:|---:|---:|
+| N | 8,765,947 | 1.29% | 1.32% | **0.02%** |
+| Y | 36,869 | 4.01% | 0.01% | **2.51%** |
+| NULL | 751,962 | 13.48% | 0.00% | 0.06% |
+
+Impossible timestamps run at **≈125× the rate** when the flag is Y. That is
+exactly what a store-and-forward unit does: it loses connectivity, buffers the
+trip in vehicle memory, and the clock and GPS suffer while it is offline.
+
+> **Correction.** The rebuild's first draft concluded these rates were "broadly
+> in line with normal traffic". That was wrong — it compared the wrong pair of
+> columns. The corrected reading is above.
+
+`store_and_fwd` stays a **descriptive column and a report segmentation, not a
+quality rule.** It predicts problems; it is not itself one.
+
+## 11. Q16 — the tip trap, quantified
+
+| Population | Trips | Tip % of fare |
+|---|---:|---:|
+| all trips | 9,415,182 | **17.60%** |
+| card only (`payment_type = 1`) | 7,257,639 | **22.39%** |
+
+A 4.79 percentage-point gap — roughly 21% relative. Cash trips tip 0.03% of the
+time, which nobody believes: it is not behaviour, it is an absent column.
+
+**An "average tip %" over all rows is a payment-method metric wearing a
+disguise.** Silver marks `is_card_payment`; Gold exposes
+`dim_payment[is_tip_measurable]` so the scope is set once (ADR-007).
+
+## 12. Open questions
+
+Carried forward. None block the Fabric port; all are recorded so they are not
+rediscovered later.
+
+- **Why** do 19.2% of rows have `total_amount` exactly 2.50 below the component
+  sum? The arithmetic and the population are established; the cause is not.
+- Does the null-block rate keep climbing past March 2024? Only three months are
+  profiled.
+- Is VendorID 6 a new entrant, a test harness, or a coding error? It is broken on
+  every axis (100% null block, 100% non-place pickup zone, 21% impossible
+  timestamps) but only 720 rows.
+- Why is the null block concentrated in specific zones at 40× the rate of others?
+- Are the 122 corrupt-distance rows recoverable from pickup/dropoff zone pairs,
+  or should they be quarantined outright in a later pass?
+- ~~Schema drift is handled but unexercised on real data.~~ **Closed 2026-08-15.**
+  Verified against the real `yellow_tripdata_2025-01.parquet`: drift is purely
+  additive (one column, no removals, no type changes), the naive read discards
+  **$1,679,956.50** of `cbd_congestion_fee` in a single month, and
+  `union_by_name = true` preserves it with NULL on pre-2025 rows. The build
+  window is unaffected. See ADR-009.
+- **New, opened by that test:** when the window widens past 2024,
+  `cbd_congestion_fee` becomes a **ninth** fare component. The residual classes in
+  §9 (−2.50, +2.50, −1.75, −4.25) are specific to the eight-component sum and must
+  be re-measured — do not assume ADR-006's finding carries over unchanged.

@@ -1,0 +1,126 @@
+table dim_date
+	lineageTag: 59d5b943-7377-468c-925c-510debce5763
+	dataCategory: Time
+
+	column date_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a7690f1-3daf-48c9-b2e6-6bdcaed77551
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: f2368600-538f-44e4-b916-b56a12d1b202
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: dad883f4-6a31-4c78-8014-7c32701f3d6a
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 15612411-3d23-4252-b3bf-0da863e8d4a2
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 06ad8e47-d24f-4db3-b879-2878ea193269
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: e4d6531f-cfc6-46ad-8178-d42e1318746d
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 345db9c6-a813-4e64-916c-f4672225b804
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 976e50e9-011a-407e-8d5d-daab265b77ce
+		summarizeBy: sum
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 737f6249-1eab-4918-8886-5846ded89290
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 0c11848a-4778-414e-bbd0-090c93312803
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ce287838-261d-49aa-ad7e-b7a08965bbf8
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_us_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f254d345-7d83-4e82-ad03-9169db2b8762
+		summarizeBy: none
+		sourceColumn: is_us_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source   = Parquet.Document ( File.Contents ( RepoRoot & "\exports\dim_date.parquet" ) ),
+				    Calendar = Table.SelectRows ( Source, each [date_sk] <> -1 )
+				in
+				    Calendar
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
