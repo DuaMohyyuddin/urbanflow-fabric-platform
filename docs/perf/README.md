@@ -91,18 +91,21 @@ not quoted from documentation.
 
 **Captured:** 2026-08-16 · DAX Studio 3.5.2 → *Advanced → View Metrics*
 
-| | |
-|---|---|
-| **Total size in memory** | **128.83 MiB** |
-| Fact rows | 9,546,890 |
-| Tables | 16 (13 real + 3 auto date — see below) |
-| Columns | 132 |
+| | Before | After |
+|---|---:|---:|
+| **Total size in memory** | 128.83 MiB | **125.94 MiB** |
+| Tables | 16 | **13** |
+| Columns | 132 | **111** |
+| Fact rows | 9,546,890 | 9,546,890 |
+
+*Before* = as first assembled. *After* = auto date/time disabled (below). Both
+measured with DAX Studio → *Advanced → View Metrics*.
 
 **Context:** `fact_trip.parquet` is 550 MB on disk. The whole model — nine tables,
 46 measures, a calculation group — is **129 MiB in memory**. Parquet is already
 compressed, so that is roughly another 4× from VertiPaq's columnar encoding.
 
-## The nine columns that are 92% of the model
+## The nine columns that are ~94% of the model
 
 | Column | Cardinality | Size |
 |---|---:|---:|
@@ -136,12 +139,21 @@ table for **every date column**, on top of the `dim_date` built deliberately for
 the star.
 
 Disabled in *File → Options and settings → Options → **Current File** → Data Load
-→ Time intelligence*, and the model re-saved. The TMDL now contains exactly the
-13 declared tables.
+→ Time intelligence*, and the model re-saved. **Measured result:**
 
-> A small win in bytes, a real one in clarity: the field list no longer offers a
-> second, accidental date hierarchy alongside the modelled one — which is exactly
-> the kind of thing that produces two different answers to the same question.
+| | Before | After | Change |
+|---|---:|---:|---:|
+| Size | 128.83 MiB | 125.94 MiB | **−2.89 MiB (−2.2%)** |
+| Tables | 16 | 13 | −3 |
+| Columns | 132 | 111 | **−21** |
+
+Twenty-one columns for date hierarchies nobody asked for, on top of the eleven
+`dim_date` already provides.
+
+> **A small win in bytes, a larger one in correctness.** The field list no longer
+> offers a second, accidental date hierarchy beside the modelled one — and two
+> date hierarchies in one model is exactly how a report ends up giving two
+> different answers to the same question, with no error to explain it.
 
 ### 2 · `component_sum` is the single largest column
 

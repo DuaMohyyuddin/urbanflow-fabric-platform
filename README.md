@@ -21,7 +21,7 @@ Gold (Kimball star)                             notebooks/03
 ```
 Semantic model (Power BI, Import)                notebooks → semantic-model/
    └─ 46 measures · 11 relationships · calc group · dynamic RLS
-   └─ 128.83 MiB in memory · committed as PBIP/TMDL text
+   └─ 125.94 MiB in memory · committed as PBIP/TMDL text
 ```
 
 31 invariants across the data layers, plus **85 regression tests** running in
@@ -139,7 +139,7 @@ structurally absent from the historical record.**
 | Phase | Scope | Status |
 |---|---|---|
 | 0–3 | Charter, profiling, Silver, Gold, weather | **Complete, local, $0** |
-| 4 | Semantic model: 46 measures, calc group, RLS, field parameters | **Complete** — verified to the cent, 128.83 MiB, PBIP in Git |
+| 4 | Semantic model: 46 measures, calc group, RLS, field parameters | **Complete** — verified to the cent, 125.94 MiB, PBIP in Git |
 | 5 | 4 Power BI reports, accessibility, performance writeup | Next |
 | 6a | Fabric migration: Lakehouse, Warehouse, pipelines, Delta | Trial clock starts here |
 | 6b | Real-time: producer, Eventstream, Eventhouse, Activator | |

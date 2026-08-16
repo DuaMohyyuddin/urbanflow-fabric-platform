@@ -71,7 +71,7 @@ Phases 1-2 and are tracked here so they cannot quietly disappear.
 | 34 | Every DAX measure has a verified target computed in SQL | 4 | **Complete** | 39 targets in `docs/measure-targets.md`; doubles as the Fabric-port acceptance test — **ADR-010** |
 | 35 | Semantic model built locally in Import before the trial starts | 4 | **Complete** | Assembled 2026-08-16. 46 measures, 11 relationships, calc group, 2 field parameters, RLS. 5 targets verified to the cent; RLS verified both directions; 128.83 MiB, baseline in `docs/perf/` — **ADR-010** |
 | 38 | RLS proven with the *restricted* persona, not just the permissive one | 4 | **Complete** | Brooklyn manager = 1 row (97,110 trips); director = 8 rows. First attempt was a false pass — role checkbox unticked — `docs/phase-04-log.md` |
-| 39 | Performance and size baseline captured before any tuning | 4 | **Complete** | `docs/perf/baseline-import.json` + README. `MEDIAN` = 77% of page DAX time; model 128.83 MiB vs 550 MB Parquet |
+| 39 | Performance and size baseline captured before any tuning | 4 | **Complete** | `docs/perf/baseline-import.json` + README. `MEDIAN` = 77% of page DAX time. Model measured twice: 128.83 → **125.94 MiB** after disabling auto date/time (−3 tables, −21 columns) |
 | 40 | Semantic model committed as text, not binary | 4 | **Complete** | PBIP/TMDL in Git; `.pbix` and the 85 MB `.pbi/cache.abf` gitignored — **ADR-010** |
 | 37 | Every phase documents what a human must do and why | 4-9 | **Complete** | `docs/manual-steps.md` — the automatable/interactive boundary, phase by phase |
 | 36 | Trap measures documented next to their correct version | 4 | **Complete** | Unscoped tip rate (17.61% vs 22.40%), mean distance (3.22 vs 1.74 mi) |

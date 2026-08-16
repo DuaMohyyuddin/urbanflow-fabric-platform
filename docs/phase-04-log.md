@@ -148,8 +148,11 @@ a fast wrong number is worse than a slow right one. Three options are recorded i
 
 ### Model size — VertiPaq Analyzer
 
-**128.83 MiB** for 9,546,890 rows, 46 measures, 132 columns — against 550 MB of
-Parquet on disk.
+**125.94 MiB** for 9,546,890 rows, 46 measures, 13 tables, 111 columns — against
+550 MB of Parquet on disk.
+
+Measured twice: **128.83 MiB** as first assembled, **125.94 MiB** after disabling
+auto date/time (−2.89 MiB, −3 tables, −21 columns).
 
 The largest column is `component_sum` at 21.4 MiB with **26,512** distinct values.
 `trip_id`, dropped at import, has **9,546,890** distinct values as a 32-character
