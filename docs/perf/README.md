@@ -128,17 +128,20 @@ case; it would have dominated everything above it.
 
 ## Two optimisations found, neither applied yet
 
-### 1 · Auto date/time is on — three phantom tables
+### 1 · Auto date/time was on — three generated date tables — **fixed**
 
-VertiPaq reports **16 tables**; the model has 13. The extras are
-`DateTableTemplate_…` and two `LocalDateTable_…` — Power BI generates a hidden
-date table for **every date column in the model**, on top of the `dim_date` we
-built deliberately.
+VertiPaq reported **16 tables** against a model that declares 13. The extras were
+`DateTableTemplate_…` and two `LocalDateTable_…`: Power BI generates a hidden date
+table for **every date column**, on top of the `dim_date` built deliberately for
+the star.
 
-They are redundant here and they are pure clutter in the field list.
+Disabled in *File → Options and settings → Options → **Current File** → Data Load
+→ Time intelligence*, and the model re-saved. The TMDL now contains exactly the
+13 declared tables.
 
-**Fix:** *File → Options and settings → Options → **Current File** → Data Load →*
-untick **Auto date/time**. Then re-measure.
+> A small win in bytes, a real one in clarity: the field list no longer offers a
+> second, accidental date hierarchy alongside the modelled one — which is exactly
+> the kind of thing that produces two different answers to the same question.
 
 ### 2 · `component_sum` is the single largest column
 

@@ -201,7 +201,7 @@ Deliberately deferred, recorded so they are decisions rather than oversights:
 
 | Item | Why deferred |
 |---|---|
-| **Auto date/time still on** — 3 phantom tables (`DateTableTemplate_…`, 2 × `LocalDateTable_…`) in the committed TMDL | One-minute fix (*Options → Current File → Data Load*), no functional impact. `dim_date` already does this job properly |
+| ~~Auto date/time on — 3 generated date tables in the TMDL~~ | **Closed 2026-08-16.** Disabled in *Options → Current File → Data Load*; model re-saved. The semantic model is now exactly the 13 tables it declares |
 | `component_sum` is 17% of model size and is derived (`total_amount − total_residual`) | 129 MiB is comfortable; correctness before size. First lever when the data window widens |
 | `Median` measures cost 1.6 s | The correct answer is worth the wait at this scale (ADR-006) |
 | `RepoRoot` in the PBIP is an absolute local path | Power Query has no repo-relative concept. Documented in `semantic-model/power-query.md` — one parameter edit after cloning |
