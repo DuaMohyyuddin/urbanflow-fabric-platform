@@ -51,17 +51,13 @@ go wrong.
 
 **2 · Load the data into Power BI Desktop**
 
-Two documents, pick one:
+Follow **`semantic-model/power-query.md`** — copy-paste M for all ten queries, a
+`RepoRoot` parameter, and the cardinality analysis behind the column choices.
 
-- **`semantic-model/STEP-BY-STEP.md`** — click-by-click, every button named.
-  Open it beside Power BI and follow it. Start here if you have not done this before.
-- **`semantic-model/power-query.md`** — the same M code with the reasoning and the
-  cardinality analysis behind it.
+Using the Advanced Editor rather than clicking through *Get Data* is faster,
+reproducible, and reviewable in Git.
 
-Both use a `RepoRoot` parameter and Advanced Editor rather than clicking through
-*Get Data* — faster, reproducible, and reviewable in Git.
-
-Two things that the document covers and that are easy to get wrong:
+Two things that document covers and that are easy to get wrong:
 
 - **Do not use *Get Data → Folder → Combine*.** The folder connector's
   auto-combine appends files into one table. You want ten separate tables.

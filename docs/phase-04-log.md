@@ -97,7 +97,8 @@ record.**
 ## Assembly — measured results
 
 The model was assembled in Power BI Desktop on 2026-08-16 following
-`semantic-model/STEP-BY-STEP*.md`, and every acceptance check passed.
+`semantic-model/power-query.md` and `docs/manual-steps.md`, and every acceptance
+check passed.
 
 ### Measure verification — two engines, one answer
 
