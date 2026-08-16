@@ -69,11 +69,6 @@ table dim_zone
 		summarizeBy: none
 		sourceColumn: valid_from
 
-		variation Variation
-			isDefault
-			relationship: dddb9c64-230e-43e2-9ab3-52f563767c21
-			defaultHierarchy: LocalDateTable_6fc90bd6-f024-4cea-a4f0-32c5d91a4aed.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -84,11 +79,6 @@ table dim_zone
 		lineageTag: f7b16d98-4360-4520-a8d9-18256f4d1f43
 		summarizeBy: none
 		sourceColumn: valid_to
-
-		variation Variation
-			isDefault
-			relationship: 2f2c3c4c-30d9-46ed-baa9-cb951a313c94
-			defaultHierarchy: LocalDateTable_49457689-be17-4357-a669-ca2be34573e0.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 

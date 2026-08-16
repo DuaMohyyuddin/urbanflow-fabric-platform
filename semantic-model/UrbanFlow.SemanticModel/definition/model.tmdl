@@ -7,7 +7,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["RepoRoot","fact_trip","fact_trip_daily_agg","dim_date","dim_time","dim_zone","dim_vendor","dim_payment","dim_ratecode","dim_weather_band","security_borough"]
 
@@ -18,11 +18,8 @@ annotation PBI_ProTooling = ["DevMode"]
 ref table fact_trip
 ref table fact_trip_daily_agg
 ref table dim_date
-ref table DateTableTemplate_d6332b59-df6f-47ec-8018-98c2cfbf7832
 ref table dim_time
 ref table dim_zone
-ref table LocalDateTable_6fc90bd6-f024-4cea-a4f0-32c5d91a4aed
-ref table LocalDateTable_49457689-be17-4357-a669-ca2be34573e0
 ref table dim_vendor
 ref table dim_payment
 ref table dim_ratecode

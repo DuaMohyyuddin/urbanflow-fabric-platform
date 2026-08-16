@@ -1,13 +1,3 @@
-relationship dddb9c64-230e-43e2-9ab3-52f563767c21
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_zone.valid_from
-	toColumn: LocalDateTable_6fc90bd6-f024-4cea-a4f0-32c5d91a4aed.Date
-
-relationship 2f2c3c4c-30d9-46ed-baa9-cb951a313c94
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_zone.valid_to
-	toColumn: LocalDateTable_49457689-be17-4357-a669-ca2be34573e0.Date
-
 relationship 15f4261d-91ad-a543-f10c-211c867dfb45
 	fromColumn: fact_trip.date_sk
 	toColumn: dim_date.date_sk
