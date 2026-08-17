@@ -39,7 +39,7 @@ Three things follow from that:
 
 **1 · Every rule sits under the number that justifies it.** The Silver notebook
 answers 20 profiling questions with live output, then states the rules those
-answers force. You can read the evidence and the decision in the same scroll.
+answers force. Evidence and decision appear together, not in separate documents.
 
 **2 · Nothing is done until an invariant proves it.** Row conservation, money
 conservation across eight joins, referential integrity, SCD2 window continuity,
@@ -52,7 +52,7 @@ one. The failure mode is more instructive than the fact.
 
 ---
 
-## Findings worth your time
+## Findings
 
 | Finding | Number | Why it matters |
 |---|---|---|
@@ -80,9 +80,8 @@ one. The failure mode is more instructive than the fact.
 | `docs/data-quality.md` | Every finding with a row count next to it |
 | `docs/silver-spec.md` · `gold-spec.md` · `weather-spec.md` | Layer contracts |
 | `docs/01-traceability.md` | Charter commitment → phase → artefact → evidence |
-| `docs/manual-steps.md` | What a human must do in each phase, and why it can't be automated |
 | `docs/lessons.md` | What broke, and what changed as a result |
-| `semantic-model/` | Tabular Editor build script + RLS seed table |
+| `semantic-model/` | The Power BI model as TMDL, its build script, and the column-cardinality analysis |
 
 ## Running it
 

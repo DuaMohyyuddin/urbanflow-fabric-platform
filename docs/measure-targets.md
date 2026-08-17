@@ -8,7 +8,7 @@ computed in SQL against the same Gold tables the semantic model reads.
 Use it twice:
 
 1. **Building the model locally** — a measure that does not reproduce its
-   target is wrong, and you find out in seconds instead of in a review.
+   target is wrong, and the failure surfaces immediately.
 2. **After the Fabric port** — same measure, same number, or the port
    changed something. This is the report-layer equivalent of the money-
    conservation invariant in `sql/gold_build.sql`.

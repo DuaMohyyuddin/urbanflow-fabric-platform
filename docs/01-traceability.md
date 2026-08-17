@@ -73,7 +73,7 @@ Phases 1-2 and are tracked here so they cannot quietly disappear.
 | 38 | RLS proven with the *restricted* persona, not just the permissive one | 4 | **Complete** | Brooklyn manager = 1 row (97,110 trips); director = 8 rows. First attempt was a false pass — role checkbox unticked — `docs/phase-04-log.md` |
 | 39 | Performance and size baseline captured before any tuning | 4 | **Complete** | `docs/perf/baseline-import.json` + README. `MEDIAN` = 77% of page DAX time. Model measured twice: 128.83 → **125.94 MiB** after disabling auto date/time (−3 tables, −21 columns) |
 | 40 | Semantic model committed as text, not binary | 4 | **Complete** | PBIP/TMDL in Git; `.pbix` and the 85 MB `.pbi/cache.abf` gitignored — **ADR-010** |
-| 37 | Every phase documents what a human must do and why | 4-9 | **Complete** | `docs/manual-steps.md` — the automatable/interactive boundary, phase by phase |
+| 37 | Deferred Fabric work is registered rather than assumed | 1-9 | **Ongoing** | Deferred items register below; **ADR-002** carries the rationale and the 6a–8 schedule |
 | 36 | Trap measures documented next to their correct version | 4 | **Complete** | Unscoped tip rate (17.61% vs 22.40%), mean distance (3.22 vs 1.74 mi) |
 
 ---

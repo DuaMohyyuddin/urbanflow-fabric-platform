@@ -25,7 +25,6 @@ free tooling, before the Fabric trial clock starts.
 | 9 | ADR-011 Role-playing `dim_zone` | `docs/adr/adr-011.md` |
 | 10 | **Tabular Editor build script** — 46 measures, folders, formats, descriptions, calc group, RLS role | `semantic-model/build-model.csx` |
 | 11 | RLS seed table, verified against all 8 boroughs in `dim_zone` | `semantic-model/security_borough.csv` |
-| 12 | Manual-steps guide for every phase | `docs/manual-steps.md` |
 
 ## The idea worth stealing: measures have targets
 
@@ -41,9 +40,9 @@ the same Gold tables the model reads:
 | Median Trip Distance | 1.74 mi |
 
 That file gets used twice. **Building locally**, a measure that does not
-reproduce its target is wrong and you find out in seconds. **After the Fabric
-port**, the same 39 numbers are the acceptance test: same measure, same number,
-or the port changed something.
+reproduce its target is wrong and the failure surfaces immediately. **After the
+Fabric port**, the same 39 numbers are the acceptance test: same measure, same
+number, or the port changed something.
 
 This is the report-layer equivalent of the money-conservation invariant
 (G9/G10) — and it is why the model is being built *before* the port rather than
@@ -97,8 +96,7 @@ record.**
 ## Assembly — measured results
 
 The model was assembled in Power BI Desktop on 2026-08-16 following
-`semantic-model/power-query.md` and `docs/manual-steps.md`, and every acceptance
-check passed.
+`semantic-model/README.md`, and every acceptance check passed.
 
 ### Measure verification — two engines, one answer
 
@@ -207,7 +205,7 @@ Deliberately deferred, recorded so they are decisions rather than oversights:
 | ~~Auto date/time on — 3 generated date tables in the TMDL~~ | **Closed 2026-08-16.** Disabled in *Options → Current File → Data Load*; model re-saved. The semantic model is now exactly the 13 tables it declares |
 | `component_sum` is 17% of model size and is derived (`total_amount − total_residual`) | 129 MiB is comfortable; correctness before size. First lever when the data window widens |
 | `Median` measures cost 1.6 s | The correct answer is worth the wait at this scale (ADR-006) |
-| `RepoRoot` in the PBIP is an absolute local path | Power Query has no repo-relative concept. Documented in `semantic-model/power-query.md` — one parameter edit after cloning |
+| `RepoRoot` in the PBIP is an absolute local path | Power Query has no repo-relative concept. Documented in `semantic-model/README.md` — one parameter edit after cloning |
 
 ## Carried into Phase 5 (reports)
 

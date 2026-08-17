@@ -1,22 +1,22 @@
 # DAX Catalogue
 
-**Phase 4 — semantic model.** 39 measures, organised in display folders.
-**Verified targets:** `docs/measure-targets.md` (generated, do not edit)
-**Source data:** `exports/*.parquet` — regenerate with `python scripts/export_gold.py`
-**Created:** 2026-08-15
+**Phase 4 — semantic model.** 46 measures in eight display folders.
+Implemented by `semantic-model/build-model.csx`; totals verified against
+`docs/measure-targets.md`.
 
 ---
 
-## How to use this document
+## Verification
 
-Every measure below has a **known-correct total** in `docs/measure-targets.md`,
-computed in SQL against the same Gold tables the model reads. Type a measure in,
-clear all slicers, and compare. If it does not match, the DAX is wrong — and you
-find out in seconds rather than in a review.
+Every measure has a known-correct total in `docs/measure-targets.md`, computed in
+SQL against the same Gold tables the model reads. A measure that does not
+reproduce its target is wrong — the failure surfaces immediately rather than in
+review.
 
-The same targets get used a second time after the Fabric port: same measure, same
-number, or the port changed something. **This is the report-layer equivalent of
-the money-conservation invariant in `sql/gold_build.sql`.**
+The targets are used twice. Once while building; again after the Fabric port,
+where the same measure returning the same number is the acceptance criterion.
+**This is the report-layer equivalent of the money-conservation invariant in
+`sql/gold_build.sql`.**
 
 ## Model setup
 
@@ -440,22 +440,19 @@ Estimated Margin = [Total Revenue] - [Estimated Cost]
 Estimated Margin % = DIVIDE ( [Estimated Margin], [Total Revenue] )
 ```
 
-Every visual using them must carry the assumption in its title or subtitle.
-**Silently calling revenue "P&L" is the kind of thing that ends an interview
-badly**; modelling it explicitly and labelling it is the kind of thing that
-impresses. Not built yet — it is a scope decision, recorded here so it does not
-get made by accident.
+Any visual built on them must carry the assumption in its title or subtitle.
+Presenting revenue as P&L without saying so is a misrepresentation; modelling the
+cost side explicitly and labelling it as an assumption is not. Not built — a
+scope decision, recorded here so it is not made by accident.
 
 ---
 
-## Build order
+## Implementation
 
-1. Get Data → Folder → `exports/` → load all nine Parquet files.
-2. Create the eight relationships above; set the dropoff one **inactive**.
-3. Mark `dim_date` as a date table on `dim_date[date]`.
-4. Hide every `*_sk`, `trip_id`, `row_hash`.
-5. Add measures folder by folder; check each against `docs/measure-targets.md`.
-6. Tabular Editor 2 → calculation group.
-7. Field parameters, then RLS role and *View as* test.
-8. Save as **PBIP** (File → Options → Preview features → *Power BI Project*) so
-   TMDL lands in Git as text and model diffs are reviewable in a PR.
+Measures, the calculation group and the RLS role are created by
+`semantic-model/build-model.csx` (Tabular Editor 2, idempotent). Field parameters
+are authored in Power BI Desktop, which handles their `extendedProperty`
+metadata more reliably than a script.
+
+Model structure, the data-layer deviations from Gold, and the verification
+results are documented in `semantic-model/README.md`.

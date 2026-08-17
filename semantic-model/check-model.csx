@@ -1,13 +1,13 @@
 /*
  * UrbanFlow — model check script
- * ------------------------------
- * Tabular Editor 2 → C# Script tab → paste → F5
  *
- * Changes nothing. It reports which of the 46 measures exist, which are
- * missing, and whether the calculation group and RLS role were created.
+ * Tabular Editor 2, C# Script tab. Read-only: reports which of the 46 expected
+ * measures are present, which are missing, whether any unexpected measures
+ * exist, and whether the calculation group and RLS role were created.
  *
- * Run this when a measure you expect is not in the field list, instead of
- * guessing. Paste the output back into the chat if you want help reading it.
+ * Diagnostic for a partially-applied build-model.csx run — a script that errors
+ * mid-execution leaves earlier measures in place, which is hard to spot in a
+ * field list of 46 across eight folders.
  */
 
 var expected = new System.Collections.Generic.Dictionary<string, string[]>

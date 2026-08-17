@@ -1,31 +1,23 @@
 /*
  * UrbanFlow — semantic model build script
- * ---------------------------------------
- * Tabular Editor 2 (free) → Advanced Scripting tab → paste → run (F5).
  *
- * Creates all 46 measures with display folders, format strings and
- * descriptions, plus the Time Intelligence calculation group and the
- * Region Manager RLS role.
+ * Tabular Editor 2, C# Script tab. Idempotent: re-running replaces measures
+ * rather than duplicating them.
  *
- * WHY A SCRIPT AND NOT A HAND-WRITTEN .pbip
- * -----------------------------------------
- * A PBIP/TMDL model authored outside Power BI cannot be validated without
- * opening Desktop. One syntax slip and Desktop refuses the whole project.
- * This script runs against a model you built, so the worst case is that it
- * errors and you paste measures manually — the model is never corrupted.
- * Reversible beats fast. See docs/manual-steps.md.
+ * Creates 46 measures with display folders, format strings and descriptions,
+ * the Time Intelligence calculation group, and the Region Manager RLS role.
  *
- * PREREQUISITES (see docs/manual-steps.md, Phase 4)
- *   1. exports/ generated:  python scripts/export_gold.py
- *   2. The nine Parquet files loaded into Power BI Desktop
- *   3. All eight relationships created; dropoff_zone_sk one INACTIVE
- *   4. dim_date marked as a date table on dim_date[date]
- *   5. security_borough.csv loaded and hidden (for the RLS role)
+ * Assumes the model already has the ten queries loaded, the eleven
+ * relationships in place (dropoff_zone_sk inactive), and dim_date marked as a
+ * date table. See semantic-model/README.md.
  *
- * VERIFY AFTER RUNNING
- *   Every measure has a known-correct total in docs/measure-targets.md.
- *   Clear all slicers, drop the measure on a card, compare. A mismatch means
- *   the DAX is wrong — not the data.
+ * The model is authored here rather than by hand-editing TMDL: TMDL written
+ * outside Power BI cannot be validated without opening Desktop, and a single
+ * syntax error makes Desktop reject the whole project. A script runs against a
+ * model that already opens, so a failure is an error message rather than a
+ * corrupt artefact.
+ *
+ * Measure totals are verified against docs/measure-targets.md.
  */
 
 // ---------------------------------------------------------------------------

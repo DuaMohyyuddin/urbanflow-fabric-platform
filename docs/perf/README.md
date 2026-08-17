@@ -127,7 +127,7 @@ case; it would have dominated everything above it.
 
 > The four dropped columns (`trip_id`, `trip_sk`, `pickup_ts`, `dropoff_ts`) were
 > identified by **profiling cardinality before importing**, not by discovering a
-> slow model afterwards. See `semantic-model/power-query.md` for the analysis.
+> slow model afterwards. See `semantic-model/README.md` for the analysis.
 
 ## Two optimisations found, neither applied yet
 
