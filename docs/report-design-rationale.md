@@ -133,9 +133,15 @@ caught by eye, not by a test.
 
 ### Theme
 
-`reports/theme/urbanflow-theme.json`. One accent colour, a sequential ramp for
-the choropleth, and a diverging ramp for `Net Zone Flow` — diverging because that
-measure has a meaningful zero (a zone that neither gains nor loses vehicles).
+`reports/theme/urbanflow-theme.json`, with the reasoning in
+`reports/theme/README.md`. A sequential ramp for the choropleth and a diverging
+ramp for `Net Zone Flow` — diverging because that measure has a meaningful zero
+(a zone that neither gains nor loses vehicles).
+
+Validated by `tests/test_theme.py` before import. Power BI reports a theme
+failure with one message covering four possible causes and identifies none of
+them, so the checks — required properties, known top-level keys, six-digit hex,
+WCAG contrast — run first.
 
 ### Accessibility
 
