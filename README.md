@@ -80,6 +80,7 @@ one. The failure mode is more instructive than the fact.
 | `docs/data-quality.md` | Every finding with a row count next to it |
 | `docs/silver-spec.md` · `gold-spec.md` · `weather-spec.md` | Layer contracts |
 | `docs/01-traceability.md` | Charter commitment → phase → artefact → evidence |
+| `docs/report-design-rationale.md` | Which visual answers which decision, and the two charter reports that had to change |
 | `docs/lessons.md` | What broke, and what changed as a result |
 | `semantic-model/` | The Power BI model as TMDL, its build script, and the column-cardinality analysis |
 
@@ -139,7 +140,7 @@ structurally absent from the historical record.**
 |---|---|---|
 | 0–3 | Charter, profiling, Silver, Gold, weather | **Complete, local, $0** |
 | 4 | Semantic model: 46 measures, calc group, RLS, field parameters | **Complete** — verified to the cent, 125.94 MiB, PBIP in Git |
-| 5 | 4 Power BI reports, accessibility, performance writeup | Next |
+| 5 | 4 Power BI reports, accessibility, performance writeup | **In progress** — design rationale, theme and zone map assets built |
 | 6a | Fabric migration: Lakehouse, Warehouse, pipelines, Delta | Trial clock starts here |
 | 6b | Real-time: producer, Eventstream, Eventhouse, Activator | |
 | 6c | Direct Lake semantic model, RLS, performance tuning | |

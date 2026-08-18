@@ -1,0 +1,128 @@
+{
+  "name": "UrbanFlow",
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.114.json",
+
+  "_comment_palette": "Categorical colours are ordered by contrast against the page background, not by hue family. Every foreground/background pair used for text meets WCAG AA 4.5:1. dataColors[0] carries the default single-series charts, so it is the one checked most carefully: #1B5E8C on #FFFFFF is 6.1:1.",
+  "dataColors": [
+    "#1B5E8C",
+    "#C25E00",
+    "#2E7D5B",
+    "#7B3F9E",
+    "#A32C4B",
+    "#4A6572",
+    "#8A6D1F",
+    "#3D6B99"
+  ],
+
+  "_comment_semantic": "Reserved meanings. bad/good are used only where a value genuinely has a direction — quality flags and margin. Trip counts and revenue are not colour-coded, because more trips is not inherently good.",
+  "bad": "#A32C4B",
+  "neutral": "#6B7280",
+  "good": "#2E7D5B",
+  "maximum": "#0D3D5C",
+  "center": "#F0F0EE",
+  "minimum": "#D8E6EF",
+
+  "_comment_diverging": "The choropleth uses minimum -> maximum as a sequential ramp for trip volume. Net Zone Flow uses bad -> center -> good, because that measure has a meaningful zero: a zone that neither gains nor loses vehicles.",
+
+  "background": "#FFFFFF",
+  "secondaryBackground": "#F7F7F5",
+  "tableAccent": "#1B5E8C",
+  "foreground": "#1F2933",
+  "foregroundNeutralSecondary": "#3E4C59",
+  "foregroundNeutralTertiary": "#6B7280",
+
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#1F2933"
+    },
+    "largeTitle": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18,
+      "color": "#1F2933"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1F2933"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#3E4C59"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Light",
+      "fontSize": 36,
+      "color": "#1F2933"
+    }
+  },
+
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E4E7EB" } }, "radius": 4 }],
+        "dropShadow": [{ "show": false }],
+        "title": [{
+          "show": true,
+          "fontColor": { "solid": { "color": "#1F2933" } },
+          "background": { "solid": { "color": "#FFFFFF" } },
+          "alignment": "left",
+          "fontSize": 12
+        }],
+        "visualHeaderTooltip": [{ "text": "" }]
+      }
+    },
+
+    "_comment_gridlines": "Horizontal gridlines only, at low contrast. Vertical gridlines on a categorical axis imply an ordering that categories do not have.",
+    "barChart": {
+      "*": {
+        "categoryAxis": [{ "showAxisTitle": true, "gridlineShow": false }],
+        "valueAxis": [{ "showAxisTitle": true, "gridlineShow": true, "gridlineColor": { "solid": { "color": "#EDEFF2" } } }]
+      }
+    },
+    "columnChart": {
+      "*": {
+        "categoryAxis": [{ "showAxisTitle": true, "gridlineShow": false }],
+        "valueAxis": [{ "showAxisTitle": true, "gridlineShow": true, "gridlineColor": { "solid": { "color": "#EDEFF2" } } }]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "categoryAxis": [{ "showAxisTitle": true, "gridlineShow": false }],
+        "valueAxis": [{ "showAxisTitle": true, "gridlineShow": true, "gridlineColor": { "solid": { "color": "#EDEFF2" } } }],
+        "lineStyles": [{ "strokeWidth": 2, "showMarker": true }]
+      }
+    },
+
+    "card": {
+      "*": {
+        "labels": [{ "color": { "solid": { "color": "#1F2933" } }, "fontSize": 32 }],
+        "categoryLabels": [{ "color": { "solid": { "color": "#6B7280" } }, "fontSize": 10 }]
+      }
+    },
+
+    "_comment_slicer": "Single-select is set per visual, not in the theme — the Metric parameter needs it, the View By parameter does not.",
+    "slicer": {
+      "*": {
+        "header": [{ "show": true, "fontColor": { "solid": { "color": "#1F2933" } } }],
+        "items": [{ "fontColor": { "solid": { "color": "#3E4C59" } } }]
+      }
+    },
+
+    "pivotTable": {
+      "*": {
+        "grid": [{ "gridVertical": false, "gridHorizontalColor": { "solid": { "color": "#EDEFF2" } } }],
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#1F2933" } }, "backColor": { "solid": { "color": "#F7F7F5" } } }]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "grid": [{ "gridVertical": false, "gridHorizontalColor": { "solid": { "color": "#EDEFF2" } } }],
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#1F2933" } }, "backColor": { "solid": { "color": "#F7F7F5" } } }]
+      }
+    }
+  }
+}

@@ -73,6 +73,9 @@ Phases 1-2 and are tracked here so they cannot quietly disappear.
 | 38 | RLS proven with the *restricted* persona, not just the permissive one | 4 | **Complete** | Brooklyn manager = 1 row (97,110 trips); director = 8 rows. First attempt was a false pass — role checkbox unticked — `docs/phase-04-log.md` |
 | 39 | Performance and size baseline captured before any tuning | 4 | **Complete** | `docs/perf/baseline-import.json` + README. `MEDIAN` = 77% of page DAX time. Model measured twice: 128.83 → **125.94 MiB** after disabling auto date/time (−3 tables, −21 columns) |
 | 40 | Semantic model committed as text, not binary | 4 | **Complete** | PBIP/TMDL in Git; `.pbix` and the 85 MB `.pbi/cache.abf` gitignored — **ADR-010** |
+| 41 | Every visual answers a stated decision, not "here is a chart" | 5 | **Specified** | `docs/report-design-rationale.md` — four reports, each visual mapped to the decision it supports |
+| 42 | Zone map assets built and verified | 5 | **Complete** | `scripts/build_zone_map.py` → 263-zone TopoJSON (0.13 MB) + centroid fallback; 10 tests in `tests/test_zone_map.py` |
+| 43 | Two charter reports rescoped rather than faked | 5 | **Complete** | Exec P&L → Revenue Intelligence (no costs in data); Driver performance → Demand & Segments (no driver in data) — `docs/report-design-rationale.md` |
 | 37 | Deferred Fabric work is registered rather than assumed | 1-9 | **Ongoing** | Deferred items register below; **ADR-002** carries the rationale and the 6a–8 schedule |
 | 36 | Trap measures documented next to their correct version | 4 | **Complete** | Unscoped tip rate (17.61% vs 22.40%), mean distance (3.22 vs 1.74 mi) |
 

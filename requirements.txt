@@ -23,6 +23,7 @@ executing==2.2.1
 fastjsonschema==2.21.2
 fonttools==4.63.0
 fqdn==1.5.1
+geopandas==1.1.4
 h11==0.16.0
 httpcore==1.0.9
 httpx==0.28.1
@@ -79,7 +80,9 @@ pure_eval==0.2.3
 pyarrow==25.0.0
 pycparser==3.0
 Pygments==2.20.0
+pyogrio==0.13.0
 pyparsing==3.3.2
+pyproj==3.7.2
 pytest==9.1.1
 python-dateutil==2.9.0.post0
 python-json-logger==4.1.0
@@ -93,11 +96,13 @@ rfc3986-validator==0.1.1
 rfc3987-syntax==1.1.0
 rpds-py==2026.6.3
 Send2Trash==2.1.0
+shapely==2.1.2
 six==1.17.0
 soupsieve==2.9.1
 stack-data==0.6.3
 terminado==0.18.1
 tinycss2==1.5.1
+topojson==1.10
 tornado==6.5.7
 tqdm==4.69.0
 traitlets==5.15.1
