@@ -75,7 +75,7 @@ one. The failure mode is more instructive than the fact.
 | `notebooks/03_gold_build.ipynb` | Star-schema strategy → build → 12 invariants → usability test |
 | `notebooks/04_weather_build.ipynb` | Weather ingestion, the timezone trap, 7 invariants |
 | `sql/` | Portable SQL extracted from the notebooks, with `PORT NOTE` markers for Fabric |
-| `tests/` | 79 pytest regression tests ([docs/testing.md](docs/testing.md)) |
+| `tests/` | 85 pytest regression tests ([docs/testing.md](docs/testing.md)) |
 | `docs/adr/` | 9 architecture decision records |
 | `docs/data-quality.md` | Every finding with a row count next to it |
 | `docs/silver-spec.md` · `gold-spec.md` · `weather-spec.md` | Layer contracts |
@@ -91,7 +91,7 @@ python -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
 python scripts/download_tlc.py          # 3 Parquet files, ~150 MB
 jupyter lab                             # run notebooks 02 → 04 → 03
-pytest                                  # 79 tests
+pytest                                  # 85 tests
 ```
 
 Notebook 02 rebuilds `data/urbanflow.duckdb` from scratch; everything derives
